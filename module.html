@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module — Smart Armiky</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <a href="dashboard.html"><img src="assets/logo-armiky-smart.png" alt="Armiky Smart — accueil" class="topbar-logo"></a>
+      <div class="topbar-user">
+        <span id="user-name" class="user-name"></span>
+        <button id="logout" class="btn-outline">Se déconnecter</button>
+      </div>
+    </header>
+
+    <div class="module-layout">
+      <!-- Menu latéral : tous les modules -->
+      <nav class="sidebar" aria-label="Modules">
+        <div id="side-menu"></div>
+      </nav>
+
+      <!-- Contenu du module -->
+      <main class="module-content">
+        <nav class="breadcrumb"><a href="dashboard.html">Accueil</a> / <span id="crumb"></span></nav>
+        <h1 id="module-title" class="module-title"></h1>
+        <div id="features" class="feature-grid"></div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabaseClient.js"></script>
+  <script src="js/guard.js"></script>
+  <script src="js/modules.js"></script>
+  <script>
+    loadUser();
+
+    const id = new URLSearchParams(location.search).get("m");
+    const mod = MODULES.find((m) => m.id === id) || MODULES[0];
+
+    document.title = mod.name + " — Smart Armiky";
+    document.getElementById("module-title").textContent = mod.name;
+    document.getElementById("crumb").textContent = mod.name;
+
+    // Menu latéral
+    document.getElementById("side-menu").innerHTML = MODULES.map((m) => `
+      <a href="module.html?m=${m.id}" class="side-link${m.id === mod.id ? " active" : ""}">
+        ${moduleIcon(m.id, 18)}<span>${m.name}</span>
+      </a>
+    `).join("");
+
+    // Fonctions du module : tuile cliquable si l'écran existe, sinon « À venir »
+    document.getElementById("features").innerHTML = mod.features.map((x) => {
+      const f = typeof x === "string" ? { name: x } : x;
+      if (f.href) {
+        return `
+          <a class="module-tile" href="${f.href}">
+            <span class="module-icon">${moduleIcon(f.icon || mod.id)}</span>
+            <span class="module-name">${f.name}</span>
+          </a>`;
+      }
+      return `
+        <div class="feature-card">
+          <h2>${f.name}</h2>
+          <span class="badge">À venir</span>
+        </div>`;
+    }).join("");
+  </script>
+</body>
+</html>

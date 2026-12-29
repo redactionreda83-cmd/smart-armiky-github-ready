@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Approvisionnement intelligent — Smart Armiky</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/approvisionnement.css">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <a href="dashboard.html"><img src="assets/logo-armiky-smart.png" alt="Armiky Smart — accueil" class="topbar-logo"></a>
+      <div class="topbar-user">
+        <span id="user-name" class="user-name"></span>
+        <button id="logout" class="btn-outline">Se déconnecter</button>
+      </div>
+    </header>
+
+    <div class="module-layout">
+      <nav class="sidebar" aria-label="Modules"><div id="side-menu"></div></nav>
+
+      <main class="module-content">
+        <nav class="breadcrumb"><a href="dashboard.html">Accueil</a> / <span>Approvisionnement intelligent</span></nav>
+        <h1 class="module-title with-sub">Approvisionnement intelligent</h1>
+        <p class="page-sub">Prévoir la demande de nos produits, puis calculer les composants et matières premières à acheter.</p>
+
+        <div id="demo-banner" class="demo-banner" hidden>
+          <span><strong>Données de démonstration.</strong> Ces valeurs sont inventées et ne sont pas enregistrées dans la base.</span>
+          <button id="btn-demo-off" class="btn-outline">Quitter la démonstration</button>
+        </div>
+        <div id="alert" class="alert" role="alert" hidden></div>
+
+        <div class="tabs" role="tablist" aria-label="Étapes">
+          <button role="tab" data-tab="donnees">1. Données</button>
+          <button role="tab" data-tab="analyse">2. Analyse</button>
+          <button role="tab" data-tab="prevision">3. Prévision</button>
+          <button role="tab" data-tab="besoins">4. Besoins en composants</button>
+          <button role="tab" data-tab="composants">Tous les articles</button>
+          <button role="tab" data-tab="archives">Prévisions enregistrées</button>
+        </div>
+
+        <div class="filters">
+          <div class="field grow">
+            <label for="filtre">Filtrer par référence ou désignation</label>
+            <input id="filtre" type="search" placeholder="Ex. : PF-003 ou rallonge">
+          </div>
+          <div class="field" id="field-type">
+            <label for="type">Type d'article</label>
+            <select id="type" class="select"><option value="produit">Nos produits</option><option value="composant">Composants achetés</option><option value="tous">Tous</option></select>
+          </div>
+          <div class="field grow" id="field-article">
+            <label for="article">Article</label>
+            <select id="article" class="select"></select>
+          </div>
+          <div class="field" id="field-annee">
+            <label for="annee">Année à prévoir</label>
+            <select id="annee" class="select"></select>
+          </div>
+        </div>
+
+        <!-- 1. Données -->
+        <section id="tab-donnees" role="tabpanel">
+          <div class="choice-grid" id="choix-saisie">
+            <div class="panel choice">
+              <h2>Saisie manuelle</h2>
+              <p>Ajouter les demandes mois par mois, directement dans l'application.</p>
+              <button id="btn-new" class="btn-primary btn-small">+ Ajouter une demande</button>
+            </div>
+            <div class="panel choice">
+              <h2>Importation Excel</h2>
+              <p>Lire un fichier .xlsx ou .xls, le contrôler, puis l'enregistrer.</p>
+              <div class="row">
+                <label class="btn-primary btn-small btn-file" for="file">Importer un fichier</label>
+                <input id="file" type="file" accept=".xlsx,.xls" class="sr-only">
+                <button id="btn-modele" class="btn-outline">Télécharger le modèle Excel</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="import-panel" class="panel" hidden>
+            <div class="panel-head">
+              <h2>Vérifier l'importation : <span id="imp-nom"></span></h2>
+              <button id="imp-annuler" class="btn-outline">Annuler</button>
+            </div>
+            <div class="form-grid">
+              <div class="field"><label for="imp-feuille">Feuille</label><select id="imp-feuille" class="select"></select></div>
+              <div class="field"><label for="imp-entete">Ligne des titres</label><input id="imp-entete" type="number" min="1"></div>
+              <div class="field"><label for="imp-format">Disposition</label>
+                <select id="imp-format" class="select"><option value="lignes">Une ligne par demande</option><option value="large">Un mois par colonne</option></select></div>
+            </div>
+            <h3>Correspondance des colonnes</h3>
+            <div class="form-grid" id="imp-map"></div>
+            <div class="form-grid">
+              <div class="field"><label for="imp-doublons">Plusieurs lignes pour le même mois</label>
+                <select id="imp-doublons" class="select">
+                  <option value="ignorer">Additionner, en ignorant les lignes identiques</option>
+                  <option value="additionner">Tout additionner</option>
+                  <option value="derniere">Garder la dernière ligne</option>
+                </select></div>
+              <div class="field"><label for="imp-existant">Mois déjà enregistrés dans l'application</label>
+                <select id="imp-existant" class="select">
+                  <option value="remplacer">Remplacer par le fichier</option>
+                  <option value="garder">Garder la valeur enregistrée</option>
+                  <option value="ajouter">Additionner les deux</option>
+                </select></div>
+            </div>
+            <div id="imp-bilan" class="stat-row"></div>
+            <label class="check"><input type="checkbox" id="imp-pb"> Afficher seulement les lignes à vérifier</label>
+            <div class="table-wrap scroll"><table class="data-table compact">
+              <thead><tr><th>Ligne</th><th>Référence</th><th>Désignation</th><th>Période lue</th><th class="num">Quantité</th><th>Contrôle</th></tr></thead>
+              <tbody id="imp-rows"></tbody></table></div>
+            <p id="imp-count" class="count"></p>
+            <div class="dialog-actions"><button id="imp-valider" class="btn-primary btn-small">Enregistrer</button></div>
+          </div>
+
+          <div class="toolbar">
+            <h2 class="h2">Historique des demandes</h2>
+            <button id="btn-demo" class="btn-link">Essayer avec des données de démonstration</button>
+          </div>
+          <div class="table-wrap scroll"><table class="data-table compact">
+            <thead><tr><th>Référence</th><th>Désignation</th><th>Période</th><th class="num">Quantité</th><th>Unité</th><th>Origine</th><th class="col-edit"><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody id="rows"></tbody></table></div>
+          <p id="count" class="count"></p>
+        </section>
+
+        <!-- 2. Analyse -->
+        <section id="tab-analyse" role="tabpanel" hidden><div id="analyse"></div></section>
+
+        <!-- 3. Prévision -->
+        <section id="tab-prevision" role="tabpanel" hidden><div id="prevision"></div></section>
+
+        <!-- 4. Besoins en composants -->
+        <section id="tab-besoins" role="tabpanel" hidden><div id="besoins"></div></section>
+
+        <!-- 5. Tous les articles -->
+        <section id="tab-composants" role="tabpanel" hidden>
+          <div class="toolbar">
+            <p class="page-sub nomargin">Cochez jusqu'à 4 articles pour comparer leurs prévisions mensuelles.</p>
+            <button id="btn-xls-tous" class="btn-outline">Exporter en Excel</button>
+          </div>
+          <div id="cmp-panel" class="panel" hidden><h2 id="cmp-titre"></h2><div class="chart"><canvas id="c-cmp" role="img" aria-label="Comparaison des prévisions mensuelles"></canvas></div></div>
+          <div class="table-wrap"><table class="data-table compact">
+            <thead><tr><th><span class="sr-only">Comparer</span></th><th>Référence</th><th>Désignation</th><th>Modèle</th><th class="num">Total prévu</th><th class="num">Moyenne / mois</th><th>Mois fort</th><th>Mois faible</th><th class="num">MAPE</th></tr></thead>
+            <tbody id="tous-rows"></tbody></table></div>
+        </section>
+
+        <!-- 6. Archives -->
+        <section id="tab-archives" role="tabpanel" hidden>
+          <div class="table-wrap scroll"><table class="data-table compact">
+            <thead><tr><th>Enregistrée le</th><th>Référence</th><th>Désignation</th><th>Année</th><th>Modèle</th><th class="num">Total prévu</th><th class="num">Écart au réel</th><th></th></tr></thead>
+            <tbody id="arch-rows"></tbody></table></div>
+          <p class="count">Écart au réel : différence entre prévu et réel, sur les seuls mois dont la demande réelle est connue depuis.</p>
+          <div id="arch-detail"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <dialog id="dlg" class="dialog">
+    <form id="form" method="dialog" class="dialog-form">
+      <h2 id="dlg-title"></h2>
+      <div class="field"><label for="f-article">Article demandé *</label><select id="f-article" class="select" required></select></div>
+      <div class="two">
+        <div class="field"><label for="f-mois">Mois *</label><select id="f-mois" class="select" required></select></div>
+        <div class="field"><label for="f-annee">Année *</label><input id="f-annee" type="number" min="2000" max="2100" step="1" required></div>
+      </div>
+      <div class="field"><label for="f-qte">Quantité demandée * <span id="f-unite" class="muted"></span></label><input id="f-qte" type="number" min="0" step="any" required>
+        <span class="hint">Saisissez 0 si la demande était nulle. Un mois non saisi est traité comme une donnée manquante.</span></div>
+      <div id="dlg-error" class="alert" hidden></div>
+      <div class="dialog-actions">
+        <button type="button" id="btn-cancel" class="btn-outline">Fermer</button>
+        <button type="submit" id="btn-save" class="btn-primary btn-small">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jstat@1.9.6/dist/jstat.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.4/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@5.0.9/dist/jspdf.plugin.autotable.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabaseClient.js"></script>
+  <script src="js/guard.js"></script>
+  <script src="js/modules.js"></script>
+  <script src="js/previsions.js"></script>
+  <script src="js/import-demandes.js"></script>
+  <script src="js/approvisionnement.js"></script>
+</body>
+</html>

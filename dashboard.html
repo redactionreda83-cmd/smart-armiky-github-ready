@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accueil — Smart Armiky</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <a href="dashboard.html"><img src="assets/logo-armiky-smart.png" alt="Armiky Smart — accueil" class="topbar-logo"></a>
+      <div class="topbar-user">
+        <span id="user-name" class="user-name"></span>
+        <button id="logout" class="btn-outline">Se déconnecter</button>
+      </div>
+    </header>
+
+    <main class="home">
+      <h1 class="home-title">Applications</h1>
+      <div id="modules" class="module-grid"></div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-brand">
+        <img src="assets/logo-rima.png" alt="RIMA — ERP Solutions, Smarter Business" class="footer-logo">
+        <div class="footer-sep"></div>
+        <div class="footer-text">
+          <span class="footer-kicker">Solution ERP conçue par</span>
+          <span class="footer-name">RIMA ERP Solutions</span>
+        </div>
+      </div>
+      <span class="footer-copy">Smart Armiky v1.0 · © 2026 RIMA · Tous droits réservés</span>
+    </footer>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabaseClient.js"></script>
+  <script src="js/guard.js"></script>
+  <script src="js/modules.js"></script>
+  <script>
+    loadUser();
+
+    // Une tuile par module
+    const grid = document.getElementById("modules");
+    grid.innerHTML = MODULES.map((m) => `
+      <a class="module-tile" href="module.html?m=${m.id}">
+        <span class="module-icon">${moduleIcon(m.id)}</span>
+        <span class="module-name">${m.name}</span>
+      </a>
+    `).join("");
+  </script>
+</body>
+</html>

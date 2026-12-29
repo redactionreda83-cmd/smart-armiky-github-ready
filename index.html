@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connexion — Smart Armiky</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <img src="assets/logo-armiky-power.png" alt="ARMIKY Power" class="topbar-logo">
+      <span class="topbar-lang">Français (FR)</span>
+    </header>
+
+    <main class="main">
+      <form id="login-form" class="card" novalidate>
+        <img src="assets/logo-armiky-smart.png" alt="Armiky Smart" class="card-logo">
+
+        <div id="alert" class="alert" role="alert" hidden></div>
+
+        <div class="field">
+          <label for="username">Nom d'utilisateur</label>
+          <input id="username" name="username" type="text" autocomplete="username" required>
+        </div>
+
+        <div class="field">
+          <label for="password">Mot de passe</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+
+        <label class="remember">
+          <input id="remember" type="checkbox"> Rester connecté
+        </label>
+
+        <button id="submit" type="submit" class="btn-primary">Se connecter</button>
+
+        <a href="#" id="forgot" class="forgot">Mot de passe oublié ?</a>
+      </form>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-brand">
+        <img src="assets/logo-rima.png" alt="RIMA — ERP Solutions, Smarter Business" class="footer-logo">
+        <div class="footer-sep"></div>
+        <div class="footer-text">
+          <span class="footer-kicker">Solution ERP conçue par</span>
+          <span class="footer-name">RIMA ERP Solutions</span>
+        </div>
+      </div>
+      <span class="footer-copy">Smart Armiky v1.0 · © 2026 RIMA · Tous droits réservés</span>
+    </footer>
+  </div>
+
+  <!-- Client Supabase (CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabaseClient.js"></script>
+  <script src="js/login.js"></script>
+</body>
+</html>

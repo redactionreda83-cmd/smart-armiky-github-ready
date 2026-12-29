@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nomenclatures — Smart Armiky</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <a href="dashboard.html"><img src="assets/logo-armiky-smart.png" alt="Armiky Smart — accueil" class="topbar-logo"></a>
+      <div class="topbar-user"><span id="user-name" class="user-name"></span><button id="logout" class="btn-outline">Se déconnecter</button></div>
+    </header>
+    <div class="module-layout">
+      <nav class="sidebar" aria-label="Modules"><div id="side-menu"></div></nav>
+      <main class="module-content">
+        <nav class="breadcrumb"><a href="dashboard.html">Accueil</a> / <a href="module.html?m=articles">Articles et nomenclatures</a> / <span>Nomenclature</span></nav>
+        <h1 class="module-title with-sub">Nomenclature</h1>
+        <p class="page-sub">Définissez ce qu’il faut pour fabriquer un produit : composants achetés et produits que nous fabriquons déjà (sous-ensembles).</p>
+        <div id="alert" class="alert" role="alert" hidden></div>
+        <section class="bom-panel">
+          <div class="field bom-product-field">
+            <label for="product-select">Produit à fabriquer</label>
+            <select id="product-select" class="select"><option value="">Chargement des produits…</option></select>
+          </div>
+          <div class="bom-summary" id="bom-summary" hidden>
+            <div><span class="bom-label">Produit sélectionné</span><strong id="selected-product"></strong></div>
+            <div><span class="bom-label">Référence</span><strong id="selected-reference"></strong></div>
+          </div>
+        </section>
+        <div class="toolbar bom-toolbar">
+          <div><h2 class="bom-heading">Composition du produit</h2><p class="page-sub">Quantité indiquée pour fabriquer une unité du produit.</p></div>
+          <button id="btn-add" class="btn-primary btn-small" hidden>+ Ajouter un composant</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Référence</th><th>Désignation</th><th>Quantité / produit</th><th>Unité</th><th id="actions-head" hidden>Actions</th></tr></thead>
+            <tbody id="bom-rows"><tr><td colspan="5" class="empty">Sélectionnez un produit.</td></tr></tbody>
+          </table>
+        </div>
+        <p id="bom-count" class="count"></p>
+        <section class="bom-calculator" id="calculator" hidden>
+          <div><h2 class="bom-heading">Arbre de la nomenclature</h2><p class="page-sub">Le produit, ses sous-produits fabriqués et les composants achetés. Chaque quantité est donnée pour une unité de l’article juste au-dessus.</p></div>
+          <div class="bom-tree" id="bom-tree"></div>
+          <div class="tree-legend"><span><i class="dot dot-produit"></i>Produit fabriqué</span><span><i class="dot dot-composant"></i>Composant acheté</span></div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <dialog id="bom-dialog" class="dialog">
+    <form id="bom-form" method="dialog" class="dialog-form">
+      <h2 id="dialog-title">Ajouter un composant</h2>
+      <div class="field"><label for="component-select">Article (composant acheté ou produit fabriqué) *</label><select id="component-select" class="select" required></select></div>
+      <div class="field"><label for="component-quantity">Quantité nécessaire pour un produit *</label><input id="component-quantity" type="number" min="0.000001" step="any" required placeholder="Ex. : 2"></div>
+      <p id="dialog-error" class="alert" hidden></p>
+      <div class="dialog-actions"><button type="button" id="dialog-cancel" class="btn-outline">Annuler</button><button type="submit" id="dialog-save" class="btn-primary btn-small">Enregistrer</button></div>
+    </form>
+  </dialog>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script><script src="js/supabaseClient.js"></script><script src="js/guard.js"></script><script src="js/modules.js"></script><script src="js/nomenclature.js"></script>
+</body>
+</html>

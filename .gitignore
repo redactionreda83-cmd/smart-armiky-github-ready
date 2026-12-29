@@ -1,0 +1,16 @@
+# Système
+.DS_Store
+Thumbs.db
+
+# Éditeurs
+.vscode/
+.idea/
+
+# Node / outils locaux
+node_modules/
+.env
+.env.*
+!.env.example
+
+# Supabase : informations de liaison et fichiers temporaires locaux
+supabase/.temp/

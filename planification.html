@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Planification globale — Smart Armiky</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/approvisionnement.css">
+  <link rel="stylesheet" href="css/planification.css">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <a href="dashboard.html"><img src="assets/logo-armiky-smart.png" alt="Armiky Smart — accueil" class="topbar-logo"></a>
+      <div class="topbar-user">
+        <span id="user-name" class="user-name"></span>
+        <button id="logout" class="btn-outline">Se déconnecter</button>
+      </div>
+    </header>
+
+    <div class="module-layout">
+      <nav class="sidebar" aria-label="Modules"><div id="side-menu"></div></nav>
+
+      <main class="module-content">
+        <nav class="breadcrumb"><a href="dashboard.html">Accueil</a> / <a href="module.html?m=production">Production</a> / <span>Planification globale</span></nav>
+        <h1 class="module-title with-sub">Planification globale de production</h1>
+        <p class="page-sub">Comparer trois stratégies pour produire la demande prévue, et choisir la moins chère qui respecte les contraintes.</p>
+        <div id="alert" class="alert" role="alert" hidden></div>
+
+        <div class="tabs" role="tablist" aria-label="Étapes">
+          <button role="tab" data-tab="demande">1. Demande</button>
+          <button role="tab" data-tab="parametres">2. Paramètres</button>
+          <button role="tab" data-tab="strategies">3. Stratégies</button>
+          <button role="tab" data-tab="comparaison">4. Comparaison</button>
+          <button role="tab" data-tab="scenarios">Scénarios enregistrés</button>
+        </div>
+        <div id="bandeau" class="bandeau" aria-live="polite"></div>
+
+        <section id="tab-demande" role="tabpanel">
+          <div class="filters">
+            <div class="field"><label for="annee">Année de planification</label><select id="annee" class="select"></select></div>
+            <div class="field"><label for="coef">Simuler une variation de la demande (%)</label><input id="coef" type="number" step="1" min="-100" max="500" value="0"></div>
+            <div class="field grow"><label for="ajout">Ajouter un produit</label><select id="ajout" class="select"></select></div>
+          </div>
+          <div class="actions-bar">
+            <button id="btn-sync" class="btn-outline">Reprendre les prévisions du système</button>
+            <label class="btn-outline btn-file" for="file">Importer un fichier Excel</label><input id="file" type="file" accept=".xlsx,.xls" class="sr-only">
+            <button id="btn-modele" class="btn-link">Télécharger le modèle Excel</button>
+          </div>
+          <div id="import" class="panel" hidden></div>
+          <div class="table-wrap"><table class="data-table compact saisie"><thead id="dem-head"></thead><tbody id="dem-rows"></tbody><tfoot id="dem-foot"></tfoot></table></div>
+          <p class="count">Quantités modifiables. Horizon : 12 mois, de janvier à décembre.</p>
+        </section>
+
+        <section id="tab-parametres" role="tabpanel" hidden>
+          <div class="actions-bar">
+            <button id="btn-hyp" class="btn-outline">Compléter les cases vides par des hypothèses de simulation</button>
+            <button id="btn-hyp-off" class="btn-link" hidden>Effacer les hypothèses</button>
+          </div>
+          <p id="hyp-note" class="notes" hidden></p>
+          <div class="panel"><h2>Ressources</h2><div id="p-ressources" class="form-grid"></div>
+            <h3>Jours ouvrables par mois *</h3><div id="p-jours" class="jours"></div><p id="effectif-total" class="count"></p></div>
+          <div class="panel"><h2>Coûts de main-d'œuvre et d'organisation</h2><div id="p-couts" class="form-grid"></div></div>
+          <div class="panel"><h2>Paramètres de chaque produit</h2><div class="table-wrap"><table class="data-table compact saisie"><thead id="pp-head"></thead><tbody id="pp-rows"></tbody></table></div></div>
+          <div class="panel"><h2>Règles de calcul</h2><div id="p-regles" class="form-grid"></div></div>
+        </section>
+
+        <section id="tab-strategies" role="tabpanel" hidden><div id="strategies"></div></section>
+        <section id="tab-comparaison" role="tabpanel" hidden><div id="comparaison"></div></section>
+        <section id="tab-scenarios" role="tabpanel" hidden>
+          <div class="table-wrap"><table class="data-table compact"><thead><tr><th>Scénario</th><th>Année</th><th class="num">Nivellement</th><th class="num">Synchrone</th><th class="num">Mixte</th><th>Stratégie retenue</th><th>Enregistré le</th><th></th></tr></thead><tbody id="sc-rows"></tbody></table></div>
+          <p class="count">Coûts totaux en DH. « Non réalisable » : la stratégie ne respecte pas toutes les contraintes.</p>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <dialog id="dlg" class="dialog">
+    <form id="form" method="dialog" class="dialog-form">
+      <h2>Enregistrer le scénario</h2>
+      <div class="field"><label for="sc-nom">Nom *</label><input id="sc-nom" required maxlength="120" placeholder="Ex. : 2027, 2 opérateurs de plus"></div>
+      <div class="field"><label for="sc-strat">Stratégie retenue *</label><select id="sc-strat" class="select"></select></div>
+      <div id="dlg-error" class="alert" hidden></div>
+      <div class="dialog-actions"><button type="button" id="btn-cancel" class="btn-outline">Annuler</button><button type="submit" id="btn-save" class="btn-primary btn-small">Enregistrer</button></div>
+    </form>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jstat@1.9.6/dist/jstat.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/javascript-lp-solver@1.2.0/dist/solver.global.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.4/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@5.0.9/dist/jspdf.plugin.autotable.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabaseClient.js"></script>
+  <script src="js/guard.js"></script>
+  <script src="js/modules.js"></script>
+  <script src="js/previsions.js"></script>
+  <script src="js/import-demandes.js"></script>
+  <script src="js/pgp-calcul.js"></script>
+  <script src="js/planification.js"></script>
+</body>
+</html>

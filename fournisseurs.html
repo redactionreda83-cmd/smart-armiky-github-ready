@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fournisseurs — Smart Armiky</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <a href="dashboard.html"><img src="assets/logo-armiky-smart.png" alt="Armiky Smart — accueil" class="topbar-logo"></a>
+      <div class="topbar-user">
+        <span id="user-name" class="user-name"></span>
+        <button id="logout" class="btn-outline">Se déconnecter</button>
+      </div>
+    </header>
+
+    <div class="module-layout">
+      <nav class="sidebar" aria-label="Modules"><div id="side-menu"></div></nav>
+
+      <main class="module-content">
+        <nav class="breadcrumb">
+          <a href="dashboard.html">Accueil</a> /
+          <a href="module.html?m=achats">Achats</a> /
+          <span>Fournisseurs</span>
+        </nav>
+        <h1 class="module-title">Fournisseurs</h1>
+
+        <div class="toolbar">
+          <input id="search" type="search" class="search" placeholder="Rechercher un fournisseur ou une ville" aria-label="Rechercher">
+          <div class="toolbar-actions">
+            <a href="articles.html?type=composant" class="btn-outline btn-link-box">Composants</a>
+            <button id="btn-new" class="btn-primary btn-small" hidden>+ Nouveau fournisseur</button>
+          </div>
+        </div>
+
+        <div id="alert" class="alert" role="alert" hidden></div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Fournisseur</th>
+                <th>Contact</th>
+                <th>Téléphone</th>
+                <th>E-mail</th>
+                <th>Ville</th>
+                <th>Composants fournis</th>
+                <th id="th-actions" hidden><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p id="count" class="count"></p>
+      </main>
+    </div>
+  </div>
+
+  <dialog id="dlg" class="dialog">
+    <form id="form" method="dialog" class="dialog-form">
+      <h2 id="dlg-title"></h2>
+      <div class="field"><label for="f-nom">Nom du fournisseur *</label><input id="f-nom" required maxlength="150"></div>
+      <div class="field"><label for="f-contact">Personne à contacter</label><input id="f-contact" maxlength="100"></div>
+      <div class="field"><label for="f-tel">Téléphone</label><input id="f-tel" type="tel" maxlength="30"></div>
+      <div class="field"><label for="f-email">E-mail</label><input id="f-email" type="email" maxlength="150"></div>
+      <div class="field"><label for="f-ville">Ville</label><input id="f-ville" maxlength="80"></div>
+      <div id="dlg-error" class="alert" hidden></div>
+      <div class="dialog-actions">
+        <button type="button" id="btn-cancel" class="btn-outline">Annuler</button>
+        <button type="submit" id="btn-save" class="btn-primary btn-small">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabaseClient.js"></script>
+  <script src="js/guard.js"></script>
+  <script src="js/modules.js"></script>
+  <script src="js/fournisseurs.js"></script>
+</body>
+</html>

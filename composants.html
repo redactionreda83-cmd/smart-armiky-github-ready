@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Composants achetés — Smart Armiky</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <a href="dashboard.html"><img src="assets/logo-armiky-smart.png" alt="Armiky Smart — accueil" class="topbar-logo"></a>
+      <div class="topbar-user">
+        <span id="user-name" class="user-name"></span>
+        <button id="logout" class="btn-outline">Se déconnecter</button>
+      </div>
+    </header>
+
+    <div class="module-layout">
+      <nav class="sidebar" aria-label="Modules"><div id="side-menu"></div></nav>
+
+      <main class="module-content">
+        <nav class="breadcrumb">
+          <a href="dashboard.html">Accueil</a> /
+          <a href="module.html?m=articles">Articles et nomenclatures</a> /
+          <span id="crumb"></span>
+        </nav>
+        <h1 id="page-title" class="module-title with-sub"></h1>
+        <p id="page-sub" class="page-sub"></p>
+
+        <div class="toolbar">
+          <input id="search" type="search" class="search" placeholder="Rechercher une référence ou une désignation" aria-label="Rechercher">
+          <div class="toolbar-actions">
+            <a id="link-four" href="fournisseurs.html" class="btn-outline btn-link-box" hidden>Fournisseurs</a>
+            <button id="btn-new" class="btn-primary btn-small" hidden></button>
+          </div>
+        </div>
+
+        <div id="alert" class="alert" role="alert" hidden></div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Référence</th>
+                <th>Désignation</th>
+                <th>Description</th>
+                <th>Unité</th>
+                <th id="th-four" hidden>Fournisseur</th>
+                <th id="th-actions" hidden><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p id="count" class="count"></p>
+      </main>
+    </div>
+  </div>
+
+  <!-- Formulaire ajout / modification -->
+  <dialog id="dlg" class="dialog">
+    <form id="form" method="dialog" class="dialog-form">
+      <h2 id="dlg-title"></h2>
+      <div class="field">
+        <label for="f-ref">Référence *</label>
+        <input id="f-ref" required maxlength="50">
+      </div>
+      <div class="field">
+        <label for="f-des">Désignation *</label>
+        <input id="f-des" required maxlength="150">
+      </div>
+      <div class="field">
+        <label for="f-desc">Description</label>
+        <textarea id="f-desc" rows="4" maxlength="1000"></textarea>
+      </div>
+      <div class="field">
+        <label for="f-unite">Unité</label>
+        <input id="f-unite" value="pièce" maxlength="20">
+      </div>
+      <div class="field" id="field-four" hidden>
+        <label for="f-four" id="lbl-four">Fournisseur</label>
+        <select id="f-four" class="select"></select>
+      </div>
+      <div id="dlg-error" class="alert" hidden></div>
+      <div class="dialog-actions">
+        <button type="button" id="btn-cancel" class="btn-outline">Annuler</button>
+        <button type="submit" id="btn-save" class="btn-primary btn-small">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabaseClient.js"></script>
+  <script src="js/guard.js"></script>
+  <script src="js/modules.js"></script>
+  <script src="js/articles.js"></script>
+</body>
+</html>
